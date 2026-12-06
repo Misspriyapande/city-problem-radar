@@ -1,0 +1,16 @@
+complaint_id,city,category,description,location,reported_at,status
+CPR001,Pune,Road,Pothole near main road,Kothrud,2026-12-01 09:15:00,Verified
+CPR002,Mumbai,Water,Water supply interruption,Andheri,2026-12-01 10:30:00,In Progress
+CPR003,Nagpur,Garbage,Garbage not collected,Dharampeth,2026-12-02 08:45:00,Assigned
+CPR004,Amravati,Streetlight,Streetlight not working,Rajapeth,2026-12-02 19:20:00,Verified
+CPR005,Pune,Water,Water leakage near residential area,Hinjewadi,2026-12-03 11:00:00,In Progress
+CPR006,Mumbai,Road,Damaged road surface,Bandra,2026-12-03 14:10:00,Assigned
+CPR007,Nagpur,Drainage,Blocked drainage line,Sadar,2026-12-03 16:30:00,Resolved
+CPR008,Amravati,Garbage,Overflowing community dustbin,Camp Area,2026-12-04 07:50:00,In Progress
+CPR009,Pune,Streetlight,Streetlight outage near park,Baner,2026-12-04 20:15:00,Verified
+CPR010,Mumbai,Drainage,Waterlogging due to blocked drain,Dadar,2026-12-05 06:40:00,Assigned
+CPR011,Nagpur,Water,Low water pressure in locality,Manish Nagar,2026-12-05 09:25:00,In Progress
+CPR012,Amravati,Road,Potholes on residential street,VMV Road,2026-12-05 12:00:00,Resolved
+CPR013,Pune,Garbage,Garbage accumulation near market,Market Yard,2026-12-06 08:10:00,Verified
+CPR014,Mumbai,Streetlight,Multiple streetlights not working,Malad,2026-12-06 18:00:00,In Progress
+CPR015,Nagpur,Road,Damaged road near school,Manewada,2026-12-06 17:30:00,Assigned
