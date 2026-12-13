@@ -7,13 +7,13 @@ Store information about cities covered by the platform.
 
 ### Table: cities
 
-| Column Name | Data Type | Description |
-|---|---|---|
-| city_id | INT | Unique city identifier (Primary Key) |
-| city_name | VARCHAR(100) | Name of the city |
-| state | VARCHAR(100) | State in which the city is located |
-| is_active | BOOLEAN | Indicates whether the city is active |
-| created_at | DATETIME | Date and time when the record was created |
+| Column Name | Data Type | Constraint | Description |
+|---|---|---|---|
+| city_id | INT | PRIMARY KEY | Unique city identifier |
+| city_name | VARCHAR(100) | NOT NULL | Name of the city |
+| state | VARCHAR(100) | NOT NULL | State in which the city is located |
+| is_active | BOOLEAN | NOT NULL | Indicates whether the city is active |
+| created_at | DATETIME | NOT NULL | Date and time when the record was created |
 
 ### Example Records
 
@@ -38,7 +38,7 @@ Store information about all registered users of the CITY PROBLEM RADAR platform,
 | email_address | VARCHAR(255) | NOT NULL, UNIQUE | User's email address |
 | phone_number | VARCHAR(20) | NOT NULL, UNIQUE | User's mobile number |
 | password_hash | VARCHAR(255) | NOT NULL | Securely hashed password |
-| role_id | INT | FOREIGN KEY | References the roles table |
+| role_id | INT | NOT NULL, FOREIGN KEY | References roles.role_id |
 | email_verified | BOOLEAN | NOT NULL | Indicates whether email is verified |
 | is_active | BOOLEAN | NOT NULL | Indicates whether the account is active |
 | created_at | DATETIME | NOT NULL | Date and time when the account was created |
@@ -326,7 +326,6 @@ Store civic complaints submitted by citizens across multiple cities.
 | user_id | INT | NOT NULL, FOREIGN KEY | References users.user_id |
 | city_id | INT | NOT NULL, FOREIGN KEY | References cities.city_id |
 | complaint_category_id | INT | NOT NULL, FOREIGN KEY | References complaint_categories.complaint_category_id |
-| department_id | INT | NULL, FOREIGN KEY | References departments.department_id |
 | status_id | INT | NOT NULL, FOREIGN KEY | References complaint_statuses.status_id |
 | title | VARCHAR(150) | NOT NULL | Short title describing the complaint |
 | description | TEXT | NOT NULL | Detailed description of the civic problem |
@@ -343,9 +342,9 @@ Store civic complaints submitted by citizens across multiple cities.
 1. Every complaint must be submitted by a valid registered user.
 2. Every complaint must belong to a valid city.
 3. Every complaint must have an active complaint category at submission time.
-4. A complaint can be assigned to a department belonging to the same city.
+4. Department assignments must be recorded in the complaint_assignments table, and the assigned department must belong to the same city as the complaint.
 5. A complaint must have a valid current status.
-6. Department assignment can remain pending when a complaint is first submitted.
+6. Department assignment may remain pending when a complaint is first submitted. The current department, when assigned, must be identified through the complaint's single current assignment record (is_current = TRUE).
 7. Duplicate complaints must reference an existing original complaint.
 8. A complaint cannot reference itself as a duplicate.
 9. Complaint submission and update timestamps must be maintained.
@@ -729,18 +728,21 @@ The roles table defines the roles available on the platform, while the users tab
 
 ## 3. Complaint Relationships
 
-The complaints table is the central entity of the platform. It connects citizens' reports with categories, statuses, departments, attachments and historical records.
+
+
+The complaints table is the central entity of the platform. It connects citizens' reports with categories, statuses, attachments, notifications and historical records. Department assignments and their history are managed through the complaint_assignments table.
 
 | Parent Table | Parent Column | Child Table | Child Column | Relationship |
 |---|---|---|---|---|
 | complaint_categories | complaint_category_id | complaints | complaint_category_id | One-to-Many |
 | complaint_statuses | status_id | complaints | status_id | One-to-Many |
+| complaint_statuses | status_id | complaint_status_history | status_id | One-to-Many |
 | complaints | complaint_id | complaint_status_history | complaint_id | One-to-Many |
 | complaints | complaint_id | complaint_attachments | complaint_id | One-to-Many |
 | complaints | complaint_id | complaint_assignments | complaint_id | One-to-Many |
+| complaints | complaint_id | maintenance_schedules | complaint_id | One-to-Many |
 | complaints | complaint_id | notifications | complaint_id | One-to-Many |
 | complaints | complaint_id | complaints | duplicate_of_complaint_id | Self-Referencing |
-| departments | department_id | complaints | department_id | One-to-Many |
 
 ### Business Rules
 
@@ -753,7 +755,7 @@ The complaints table is the central entity of the platform. It connects citizens
 7. A complaint may reference another complaint as its original complaint when it is identified as a duplicate.
 8. One original complaint can be referenced by multiple duplicate complaints.
 9. A complaint may have no department assigned initially.
-10. If a department is assigned, it must belong to the same city as the complaint.
+10. Any department assigned to a complaint through the complaint_assignments table must belong to the same city as the complaint.
 11. Complaint and status history records must be preserved for auditing and tracking.
 
 ## 4. Department Relationships
@@ -763,7 +765,6 @@ The departments table stores city-specific departments responsible for handling 
 | Parent Table | Parent Column | Child Table | Child Column | Relationship |
 |---|---|---|---|---|
 | cities | city_id | departments | city_id | One-to-Many |
-| departments | department_id | complaints | department_id | One-to-Many |
 | departments | department_id | complaint_assignments | department_id | One-to-Many |
 | departments | department_id | maintenance_schedules | department_id | One-to-Many |
 
@@ -771,12 +772,11 @@ The departments table stores city-specific departments responsible for handling 
 
 1. Every department must belong to one valid city.
 2. A city can have multiple departments.
-3. A department can handle multiple complaints.
-4. A department can receive multiple complaint assignments.
-5. A department can manage multiple maintenance schedules.
-6. Department names must be unique within the same city.
-7. Inactive departments must be preserved for historical records.
-8. A department can only handle complaints and schedules belonging to its own city.
+3. A department can be associated with multiple complaint assignment records over time.
+4. A department can manage multiple maintenance schedules.
+5. Department names must be unique within the same city.
+6. Inactive departments must be preserved for historical records.
+7. Complaint assignments and maintenance schedules associated with a department must belong to the same city as that department.
 
 ## 5. Roles and Permissions Relationships
 
@@ -798,7 +798,7 @@ The platform uses Role-Based Access Control (RBAC) to manage user access. Roles 
 6. The same permission cannot be assigned more than once to the same role.
 7. Inactive permissions cannot be newly assigned to roles.
 8. User access must be determined by the permissions assigned to their role.
-9. Historical role-permission assignments must be handled without deleting related role or permission records.
+9. Historical role-permission associations must be managed through authorized access-management operations, without deleting referenced role or permission records.
 
 ## 6. Maintenance Schedule Relationships
 
