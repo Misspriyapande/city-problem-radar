@@ -134,6 +134,30 @@ try:
         raise ValueError("DATA QUALITY FAILED: Invalid complaint categories found!")
     else:
         print("CATEGORY VALIDATION: PASSED")
+    # Map CSV categories to standardized MySQL categories
+    category_mapping = {
+        "Road": "Roads and Potholes",
+        "Water": "Water Supply",
+        "Garbage": "Garbage and Sanitation",
+        "Streetlight": "Street Lights",
+        "Drainage": "Drainage"
+    }
+
+    mapping_expr = F.create_map(
+        *[
+            item
+            for pair in category_mapping.items()
+            for item in (F.lit(pair[0]), F.lit(pair[1]))
+        ]
+    )
+
+    df = df.withColumn(
+        "standardized_category",
+        F.element_at(mapping_expr, F.col("category"))
+    )
+
+    print("STANDARDIZED CATEGORY MAPPING:")
+    df.select("category", "standardized_category").distinct().show()
 
     # Validate complaint cities
     valid_cities = ["Pune", "Mumbai", "Nagpur", "Amravati"]
